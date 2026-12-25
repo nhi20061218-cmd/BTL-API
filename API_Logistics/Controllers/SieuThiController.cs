@@ -6,7 +6,7 @@ using Model;
 
 namespace API_Logistics.Controllers
 {
-    [Authorize(Roles = "Retailer,Admin")]
+    [Authorize(Roles = "Retailer,Admin,Distributor")]
     [Route("api/[controller]")]
     [ApiController]
     public class SieuThiController : ControllerBase

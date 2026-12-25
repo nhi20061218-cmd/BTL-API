@@ -41,11 +41,17 @@ namespace API_Logistics.Controllers
             return Ok(result);
         }
 
+      
         // Lấy lịch sử hành trình của 1 lô nông sản cụ thể
         [HttpGet("get-by-lo/{maLoHang}")]
         public IActionResult GetByLo(string maLoHang)
         {
-            return Ok(_vanChuyenBusiness.GetByLo(maLoHang));
+            var result = _vanChuyenBusiness.GetByLo(maLoHang);
+            if (result == null)
+            {
+                return NotFound(new { message = "Không tìm thấy thông tin vận chuyển cho mã lô này." });
+            }
+            return Ok(result);
         }
 
         [HttpGet("search")]

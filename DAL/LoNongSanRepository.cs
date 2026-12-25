@@ -79,5 +79,13 @@ namespace DAL
             // SP này trả về SELECT @@ROWCOUNT AS SoLoHetHan, nên ta dùng QueryFirstOrDefault<int> để lấy con số này
             return _dbHelper.QueryFirstOrDefault<int>("sp_lonongsan_mark_expired", null, CommandType.StoredProcedure);
         }
+        public LoNongSan Trace(string maLoHang)
+        {
+            // Dùng QueryFirstOrDefault vì 1 mã lô hàng chỉ trả về duy nhất 1 dòng lịch sử
+            return _dbHelper.QueryFirstOrDefault<LoNongSan>("sp_public_traceability", new
+            {
+                ma_lo_hang = maLoHang
+            }, CommandType.StoredProcedure);
+        }
     }
 }

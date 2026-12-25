@@ -1,6 +1,7 @@
 ﻿using BLL;
 using BLL.Interfaces;
 using DAL;
+using DAL.DAL;
 using DAL.Helper;
 using DAL.Helper.Interfaces;
 using DAL.Interfaces;
@@ -24,10 +25,9 @@ builder.Services.AddTransient<INguoiDungRepository, NguoiDungRepository>();
 builder.Services.AddTransient<INguoiDungBusiness, NguoiDungBusiness>();
 builder.Services.AddTransient<INhatKyRepository, NhatKyRepository>();
 builder.Services.AddTransient<INhatKyBusiness, NhatKyBusiness>();
+builder.Services.AddScoped<IBaoCaoRepository, BaoCaoRepository>();
+builder.Services.AddScoped<IBaoCaoBusiness, BaoCaoBusiness>();
 
-// Khi nào viết code cho bảng Nhật Ký thì bạn un-comment 2 dòng dưới:
-// builder.Services.AddTransient<INhatKyRepository, NhatKyRepository>();
-// builder.Services.AddTransient<INhatKyBusiness, NhatKyBusiness>();
 
 // Đọc chìa khóa bí mật
 var secretKey = builder.Configuration["AppSettings:Secret"];

@@ -23,4 +23,9 @@ public class LoNongSan
 
     public int RecordCount { get; set; }
 
+    // --- CÁC BIẾN MỞ RỘNG DÙNG CHO API TRACEABILITY ---
+    
+    public string? DiaChiTrangTrai { get; set; }
+    public string? LoaiChungNhan { get; set; }
+    public string? NoiCap { get; set; }
 }

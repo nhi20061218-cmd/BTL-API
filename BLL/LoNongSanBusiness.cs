@@ -57,5 +57,10 @@ namespace BLL
         {
             return _res.MarkExpired();
         }
+        public LoNongSan Trace(string maLoHang)
+        {
+            // Ở chức năng public này, chúng ta chỉ lấy dữ liệu ra đọc nên không cần check logic phức tạp
+            return _res.Trace(maLoHang);
+        }
     }
 }

@@ -15,5 +15,6 @@ namespace BLL.Interfaces
         bool Delete(int id);
         bool UpdateStatus(int maLoNongSan, string trangThaiMoi, int? nguoiDungId);
         int MarkExpired();
+        LoNongSan Trace(string maLoHang);
     }
 }

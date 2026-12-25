@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi" ng-app="appNongSan">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer - Quản Lý Nông Trại</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style> .cursor-pointer { cursor: pointer; } </style>
+</head>
+<body class="bg-light" ng-controller="FarmerController">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-dark bg-success shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-white" href="#">
+                <i class="bi bi-tree-fill"></i> Hợp Tác Xã Nông Nghiệp
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="text-light fw-bold me-4"><i class="bi bi-person-badge"></i> Xin chào, Farmer</span>
+                <button class="btn btn-outline-light btn-sm" ng-click="dangXuat()">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NỘI DUNG CHÍNH CÓ CHIA TAB -->
+    <div class="container-fluid mt-4 px-4">
+        
+        <!-- THANH MENU CHUYỂN TAB -->
+        <ul class="nav nav-tabs mb-4">
+            <li class="nav-item">
+                <a class="nav-link fw-bold cursor-pointer" 
+                   ng-class="{'active text-success bg-white border-bottom-0': farmerTab === 'loNongSan', 'text-secondary': farmerTab !== 'loNongSan'}" 
+                   ng-click="chonTabFarmer('loNongSan')">
+                    <i class="bi bi-box-seam"></i> Lô Nông Sản
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold cursor-pointer" 
+                   ng-class="{'active text-success bg-white border-bottom-0': farmerTab === 'sanPham', 'text-secondary': farmerTab !== 'sanPham'}" 
+                   ng-click="chonTabFarmer('sanPham')">
+                    <i class="bi bi-egg"></i> Sản Phẩm
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold cursor-pointer" 
+                   ng-class="{'active text-success bg-white border-bottom-0': farmerTab === 'trangTrai', 'text-secondary': farmerTab !== 'trangTrai'}" 
+                   ng-click="chonTabFarmer('trangTrai')">
+                    <i class="bi bi-house-door"></i> Trang Trại
+                </a>
+            </li>
+        </ul>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: LÔ NÔNG SẢN -->
+        <!-- ========================================== -->
+        <div ng-if="farmerTab === 'loNongSan'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-success"><i class="bi bi-list-check"></i> Danh sách Lô thu hoạch</h5>
+                <div>
+                    <button class="btn btn-warning fw-bold shadow-sm me-2" ng-click="quetLoQuaHan()">
+                        <i class="bi bi-shield-exclamation"></i> Quét Quá Hạn
+                    </button>
+                    <button class="btn btn-success fw-bold shadow-sm" ng-click="moFormThemLoNongSan()">
+                        <i class="bi bi-plus-circle"></i> Đăng ký Lô mới
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0">
+                        <thead class="table-success text-center align-middle">
+                            <tr>
+                                <th>ID</th>
+                                <th>Mã Lô Nông Sản</th>
+                                <th>Trang Trại</th>
+                                <th>Sản Phẩm</th>
+                                <th>Thời Gian</th>
+                                <th>Số Lượng</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="lo in danhSachLoNongSan" class="align-middle">
+                                <td class="text-center fw-bold bg-light">{{ lo.maLoNongSan }}</td>
+                                <td class="text-center fw-bold text-primary">{{ lo.maLoHang }}</td>
+                                <td class="fw-bold">{{ lo.tenTrangTrai }}</td>
+                                <td class="text-center"><span class="badge bg-success">{{ lo.tenSanPham }}</span></td>
+                                <td class="text-center text-muted">
+                                    <div class="small"><i class="bi bi-calendar-check text-success"></i> {{ lo.ngayThuHoach | date:'dd/MM/yyyy' }}</div>
+                                    <div class="small mt-1"><i class="bi bi-calendar-x text-danger"></i> {{ lo.hanSuDung | date:'dd/MM/yyyy' }}</div>
+                                </td>
+                                <td class="text-center fw-bold">{{ lo.soLuong }} <small class="text-muted">{{ lo.donViTinh }}</small></td>
+                                <td class="text-center">
+                                    <span class="badge cursor-pointer" ng-class="{
+    'bg-secondary': lo.trangThai === 'Registered',
+    'bg-info text-dark': lo.trangThai === 'Inspected',
+    'bg-primary': lo.trangThai === 'InWarehouse',
+    'bg-warning text-dark': lo.trangThai === 'InTransit',
+    'bg-success': lo.trangThai === 'Delivered',
+    'bg-danger': lo.trangThai === 'Rejected' || lo.trangThai === 'Expired'
+}" ng-click="moFormTrangThai(lo)" title="Bấm để đổi trạng thái">
+    {{ lo.trangThai }} <i class="bi bi-pencil ms-1"></i>
+</span>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-primary" ng-click="suaLoNongSan(lo)" title="Sửa"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" ng-click="xoaLoNongSan(lo.maLoNongSan, lo.trangThai)" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: QUẢN LÝ SẢN PHẨM -->
+        <!-- ========================================== -->
+        <div ng-if="farmerTab === 'sanPham'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-success"><i class="bi bi-egg"></i> Danh mục Sản phẩm</h5>
+                <button class="btn btn-success fw-bold shadow-sm" ng-click="moFormThemSanPham()">
+                    <i class="bi bi-plus-circle"></i> Thêm Sản phẩm
+                </button>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0">
+                        <thead class="table-success text-center align-middle">
+                            <tr>
+                                <th>Mã SP</th>
+                                <th>Tên Sản Phẩm</th>
+                                <th>Đơn Vị Tính</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="sp in danhSachSanPham | orderBy:'-maSanPham'" class="align-middle text-center">
+                                <td class="fw-bold bg-light">{{ sp.maSanPham }}</td>
+                                <td class="fw-bold text-success text-start">{{ sp.tenSanPham }}</td>
+                                <td>{{ sp.donViTinh }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" ng-click="suaSanPham(sp)"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" ng-click="xoaSanPham(sp.maSanPham)"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: QUẢN LÝ TRANG TRẠI -->
+        <!-- ========================================== -->
+        <div ng-if="farmerTab === 'trangTrai'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-success"><i class="bi bi-house-door"></i> Danh sách Cơ sở / Trang trại</h5>
+                <button class="btn btn-success fw-bold shadow-sm" ng-click="moFormThemTrangTrai()">
+                    <i class="bi bi-plus-circle"></i> Thêm Trang trại
+                </button>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0">
+                        <thead class="table-success text-center align-middle">
+                            <tr>
+                                <th>Mã TT</th>
+                                <th>Tên Trang Trại</th>
+                                <th>Địa Chỉ</th>
+                                <th>Diện Tích (Ha)</th>
+                                <th>Mã Chủ TT</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+<tr ng-repeat="tt in danhSachTrangTrai | orderBy:'-maTrangTrai'" class="align-middle text-center">                                <td class="fw-bold bg-light">{{ tt.maTrangTrai }}</td>
+                                <td class="fw-bold text-success text-start"><i class="bi bi-shop"></i> {{ tt.tenTrangTrai }}</td>
+                                <td class="text-start"><i class="bi bi-geo-alt-fill text-danger"></i> {{ tt.diaChi }}</td>
+                                <td>{{ tt.dienTichHecta }}</td>
+                                <td>{{ tt.maChuTrangTrai }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" ng-click="suaTrangTrai(tt)"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" ng-click="xoaTrangTrai(tt.maTrangTrai)"><i class="bi bi-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- DANH SÁCH CÁC MODAL ẨN DƯỚI ĐÂY -->
+    <!-- ========================================================================= -->
+
+    <!-- MODAL SẢN PHẨM -->
+    <div class="modal fade" id="modalSanPham" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">{{ isEditSanPham ? 'Sửa Sản Phẩm' : 'Thêm Sản Phẩm Mới' }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sản phẩm</label>
+                        <input type="text" class="form-control" ng-model="sanPhamHienTai.tenSanPham">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đơn vị tính</label>
+                        <select class="form-select" ng-model="sanPhamHienTai.donViTinh">
+                            <option value="Kg">Kg</option>
+                            <option value="Tấn">Tấn</option>
+                            <option value="Thùng">Thùng</option>
+                            <option value="Hộp">Hộp</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success fw-bold" ng-click="luuSanPham()">Lưu thông tin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TRANG TRẠI -->
+    <div class="modal fade" id="modalTrangTrai" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">{{ isEditTrangTrai ? 'Sửa Trang Trại' : 'Thêm Trang Trại Mới' }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên trang trại</label>
+                        <input type="text" class="form-control" ng-model="trangTraiHienTai.tenTrangTrai">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Địa chỉ</label>
+                        <input type="text" class="form-control" ng-model="trangTraiHienTai.diaChi">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Diện tích (Hecta)</label>
+                            <input type="number" class="form-control" ng-model="trangTraiHienTai.dienTichHecta">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Mã Chủ TT (ID)</label>
+                            <!-- Tạm dùng ô nhập ID, sau này có thể dùng thẻ <select> mồi danh sách Nông dân -->
+                            <input type="number" class="form-control" ng-model="trangTraiHienTai.maChuTrangTrai">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success fw-bold" ng-click="luuTrangTrai()">Lưu thông tin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LÔ NÔNG SẢN -->
+    <div class="modal fade" id="modalLoNongSan" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">{{ isEditLo ? 'Sửa Lô Thu Hoạch' : 'Khai Báo Lô Mới' }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <!-- THAY Ô NHẬP ID SẢN PHẨM BẰNG THẺ SELECT DROPDOWN -->
+                    <div class="mb-3" ng-if="!isEditLo">
+                        <label class="form-label fw-bold">Chọn Sản Phẩm <span class="text-danger">*</span></label>
+                        <select class="form-select" ng-model="loNongSanHienTai.maSanPham" required>
+                            <option value="">-- Chọn sản phẩm nông sản --</option>
+                            <option ng-repeat="sp in danhSachSanPhamSelect" ng-value="sp.maSanPham">
+                                {{ sp.tenSanPham }} (ĐVT: {{ sp.donViTinh }})
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- THAY Ô NHẬP ID TRANG TRẠI BẰNG THẺ SELECT DROPDOWN -->
+                    <div class="mb-3" ng-if="!isEditLo">
+                        <label class="form-label fw-bold">Chọn Trang Trại <span class="text-danger">*</span></label>
+                        <select class="form-select" ng-model="loNongSanHienTai.maTrangTrai" required>
+                            <option value="">-- Chọn cơ sở trang trại --</option>
+                            <option ng-repeat="tt in danhSachTrangTraiSelect" ng-value="tt.maTrangTrai">
+                                {{ tt.tenTrangTrai }} - ({{ tt.diaChi }})
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số lượng thu hoạch</label>
+                        <input type="number" class="form-control" ng-model="loNongSanHienTai.soLuong">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Ngày thu hoạch</label>
+                            <input type="date" class="form-control" ng-model="loNongSanHienTai.ngayThuHoach" ng-disabled="isEditLo">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Hạn sử dụng</label>
+                            <input type="date" class="form-control" ng-model="loNongSanHienTai.hanSuDung">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success fw-bold" ng-click="luuLoNongSan()">Lưu Lô Hàng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- MODAL ĐỔI TRẠNG THÁI (LÔ NÔNG SẢN) -->
+    <div class="modal fade" id="modalTrangThaiLo" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold">Cập nhật Trạng thái</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label fw-bold">Trạng thái mới</label>
+                    <select class="form-select" ng-model="loCanCapNhat.trangThaiMoi">
+                        <option value="Registered">Registered</option>
+                        <option value="Inspected">Inspected</option>
+                        <option value="InTransit">InTransit</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="InWarehouse">InWarehouse</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Expired">Expired</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-dark fw-bold" ng-click="luuTrangThaiLo()">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="angular/global.js"></script> 
+    <script src="angular/farmer.js"></script>
+</body>
+</html>

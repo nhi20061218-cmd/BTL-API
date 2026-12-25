@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API_Logistics", "API_Logist
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API_admin", "API_admin\API_admin.csproj", "{963037D4-2700-4D7B-9B6A-D1B9CD0C8D3E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API_Gateway", "API_Gateway\API_Gateway.csproj", "{19D39AC8-AC58-40D6-99EE-5BD165C64861}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{963037D4-2700-4D7B-9B6A-D1B9CD0C8D3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{963037D4-2700-4D7B-9B6A-D1B9CD0C8D3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{963037D4-2700-4D7B-9B6A-D1B9CD0C8D3E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{19D39AC8-AC58-40D6-99EE-5BD165C64861}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{19D39AC8-AC58-40D6-99EE-5BD165C64861}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{19D39AC8-AC58-40D6-99EE-5BD165C64861}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{19D39AC8-AC58-40D6-99EE-5BD165C64861}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

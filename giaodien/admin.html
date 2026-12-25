@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Quản Trị Chuỗi Cung Ứng Nông Sản</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- Đã nạp đủ file JS của Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="angular/global.js"></script>
+    <script src="angular/admin.js"></script>
+</head>
+<body ng-app="appNongSan" ng-controller="AdminCtrl" class="bg-light">
+
+    <!-- THANH MENU HEADER -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-success" href="#">
+                <i class="bi bi-diagram-3-fill"></i> Agri-Supply Chain
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="text-warning fw-bold me-3">
+                    <i class="bi bi-person-badge"></i> Xin chào, {{ vaiTroHienTai }}
+                </span>
+                <button class="btn btn-outline-danger btn-sm" ng-click="dangXuat()">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 py-4">
+        
+       <!-- THANH ĐIỀU HƯỚNG TỰ ĐỘNG CHỈ HIỂN THỊ ĐÚNG CHỨC NĂNG CỦA TỪNG VAI TRÒ -->
+        <ul class="nav nav-tabs mb-4 fw-bold fs-5">
+            
+            <li class="nav-item" ng-if="vaiTroHienTai === 'Admin'">
+                <a class="nav-link active text-success" href="#"><i class="bi bi-speedometer2"></i> Bảng Điều Khiển (Admin Dashboard)</a>
+            </li>
+            
+            <li class="nav-item" ng-if="vaiTroHienTai === 'Farmer'">
+                <a class="nav-link active text-success" href="#"><i class="bi bi-tree"></i> Quản lý Lô Thu Hoạch</a>
+            </li>
+            <li class="nav-item" ng-if="vaiTroHienTai === 'Inspector'">
+                <a class="nav-link active text-success" href="#"><i class="bi bi-shield-check"></i> Cấp Chứng Nhận</a>
+            </li>
+            <li class="nav-item" ng-if="vaiTroHienTai === 'Distributor'">
+                <a class="nav-link active text-success" href="#"><i class="bi bi-truck"></i> Quản lý Vận Chuyển</a>
+            </li>
+            <li class="nav-item" ng-if="vaiTroHienTai === 'Retailer'">
+                <a class="nav-link active text-success" href="#"><i class="bi bi-shop"></i> Quản lý Nhập/Bán Lẻ</a>
+            </li>
+        </ul>
+
+      <!-- ========================================== -->
+        <!-- KHU VỰC 1: ADMIN (Quản trị viên) -->
+        <!-- ========================================== -->
+        <div ng-if="vaiTroHienTai === 'Admin'">
+            
+            <!-- THANH MENU NÚT BẤM CỦA ADMIN (Thêm mới) -->
+            <div class="d-flex flex-wrap gap-2 mb-4 p-3 bg-white shadow-sm rounded border-start border-4 border-primary">
+                <button class="btn fw-bold" ng-class="{'btn-primary': adminTab === 'nguoiDung', 'btn-outline-primary': adminTab !== 'nguoiDung'}" ng-click="chonTabAdmin('nguoiDung')">
+                    <i class="bi bi-people-fill"></i> Quản lý Người dùng
+                </button>
+                <button class="btn fw-bold" ng-class="{'btn-success': adminTab === 'sanPham', 'btn-outline-success': adminTab !== 'sanPham'}" ng-click="chonTabAdmin('sanPham')">
+                    <i class="bi bi-box-seam"></i> Quản lý Sản phẩm
+                </button>
+                <button class="btn fw-bold" ng-class="{'btn-warning text-dark': adminTab === 'trangTrai', 'btn-outline-warning text-dark': adminTab !== 'trangTrai'}" ng-click="chonTabAdmin('trangTrai')">
+                    <i class="bi bi-house-door-fill"></i> Quản lý Trang trại
+                </button>
+                <button class="btn fw-bold" ng-class="{'btn-info text-dark': adminTab === 'loNongSan', 'btn-outline-info text-dark': adminTab !== 'loNongSan'}" ng-click="chonTabAdmin('loNongSan')">
+                    <i class="bi bi-tree-fill"></i> Quản lý Lô Nông Sản
+                </button>
+                <button class="btn fw-bold" ng-class="{'btn-secondary': adminTab === 'sieuThi', 'btn-outline-secondary': adminTab !== 'sieuThi'}" ng-click="chonTabAdmin('sieuThi')">
+                    <i class="bi bi-shop"></i> Quản lý Siêu thị
+                </button>
+                 <button class="btn fw-bold" ng-class="{'btn-primary': adminTab === 'nhaPhanPhoi', 'btn-outline-primary': adminTab !== 'nhaPhanPhoi'}" ng-click="chonTabAdmin('nhaPhanPhoi')">
+        <i class="bi bi-building"></i> Nhà Phân phối
+    </button>
+                <button class="btn fw-bold" ng-class="{'btn-dark': adminTab === 'khoHang', 'btn-outline-dark': adminTab !== 'khoHang'}" ng-click="chonTabAdmin('khoHang')">
+        <i class="bi bi-building"></i> Kho hàng
+    </button>
+    <button class="btn fw-bold" ng-class="{'btn-danger': adminTab === 'vanChuyen', 'btn-outline-danger': adminTab !== 'vanChuyen'}" ng-click="chonTabAdmin('vanChuyen')">
+        <i class="bi bi-truck"></i> Vận chuyển
+    </button>
+    <button class="btn fw-bold" ng-class="{'btn-primary': adminTab === 'tonKho', 'btn-outline-primary': adminTab !== 'tonKho'}" ng-click="chonTabAdmin('tonKho')">
+        <i class="bi bi-boxes"></i> Tồn kho
+    </button>
+    <button class="btn fw-bold" ng-class="{'btn-success': adminTab === 'baoCao', 'btn-outline-success': adminTab !== 'baoCao'}" ng-click="chonTabAdmin('baoCao')">
+        <i class="bi bi-bar-chart-fill"></i> Báo cáo
+    </button>
+    <button class="btn fw-bold" ng-class="{'btn-secondary': adminTab === 'nhatKy', 'btn-outline-secondary': adminTab !== 'nhatKy'}" ng-click="chonTabAdmin('nhatKy')">
+        <i class="bi bi-journal-text"></i> Nhật ký
+    </button>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- NỘI DUNG TAB 1: QUẢN LÝ NGƯỜI DÙNG -->
+            <!-- ============================================== -->
+            <div ng-if="adminTab === 'nguoiDung'">
+                <div class="alert alert-primary">
+                    <h5><i class="bi bi-gear"></i> Phân hệ Người dùng</h5>
+                    <p class="mb-0">Quản lý cấp phát tài khoản, đổi mật khẩu và phân quyền hệ thống.</p>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                    <h4 class="fw-bold text-dark"><i class="bi bi-people-fill text-primary"></i> Danh sách Tài khoản</h4>
+                    <button class="btn btn-primary fw-bold" ng-click="moFormTaoMoi()">
+                        <i class="bi bi-person-plus-fill"></i> Tạo Tài Khoản Mới
+                    </button>
+                </div>
+
+                <!-- Thanh Công cụ  -->
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="input-group shadow-sm" style="max-width: 350px;">
+                        <input type="number" class="form-control" ng-model="idTimKiem" placeholder="Nhập ID người dùng cần sửa...">
+                        <button class="btn btn-warning fw-bold" ng-click="timVaSuaNguoiDung(idTimKiem)">
+                            <i class="bi bi-search"></i> Tìm ID
+                        </button>
+                    </div>
+                </div>
+                <!-- Bảng Dữ Liệu -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-0">
+                        <table class="table table-hover table-bordered mb-0">
+                            <thead class="table-primary text-center align-middle">
+                                <tr>
+                                    <th width="5%">ID</th>
+                                    <th width="15%">Tài Khoản</th>
+                                    <th width="20%">Họ Tên</th>
+                                    <th width="15%">Vai Trò (Cấp Quyền)</th>
+                                    <th width="15%">Trạng Thái</th>
+                                    <th width="30%">Thao Tác Tổng Hợp</th>
+                                </tr>
+                            </thead>
+                           <tbody>
+                                <!-- Thêm filter lọc đúng ID đang gõ -->
+                                <tr ng-repeat="u in danhSachNguoiDung | filter: (idTimKiem ? {maNguoiDung: idTimKiem} : '') | orderBy:'-maNguoiDung'" class="align-middle">
+                                    
+                                  
+                                    <td class="text-center fw-bold">{{ u.maNguoiDung }}</td>
+                                    <td class="text-primary fw-bold">{{ u.tenDangNhap }}</td>
+                                    <td>{{ u.hoTen }}</td>
+                                    
+                                    <td class="text-center">
+                                        <select class="form-select form-select-sm" ng-model="u.maVaiTro" ng-change="thayDoiVaiTro(u.maNguoiDung, u.maVaiTro)">
+                                            <option ng-value="1">Admin</option>
+                                            <option ng-value="2">Farmer</option>
+                                            <option ng-value="3">Inspector</option>
+                                            <option ng-value="4">Distributor</option>
+                                            <option ng-value="5">Retailer</option>
+                                        </select>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span ng-if="u.hoatDong" class="badge bg-success"><i class="bi bi-check-circle"></i> Mở</span>
+                                        <span ng-if="!u.hoatDong" class="badge bg-danger"><i class="bi bi-lock-fill"></i> Khóa</span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-info me-1" title="Sửa thông tin" ng-click="timVaSuaNguoiDung(u.maNguoiDung)">
+                                            <i class="bi bi-pencil-square text-white"></i> Sửa
+                                        </button>
+                                        <button class="btn btn-sm btn-dark me-1" title="Mật khẩu" ng-click="datLaiMatKhau(u.maNguoiDung)">
+                                            <i class="bi bi-key"></i>
+                                        </button>
+                                        <button class="btn btn-sm me-1" ng-class="{'btn-danger': u.hoatDong, 'btn-success': !u.hoatDong}" ng-click="thayDoiTrangThai(u.maNguoiDung, u.hoatDong)">
+                                            <i class="bi" ng-class="{'bi-lock-fill': u.hoatDong, 'bi-unlock-fill': !u.hoatDong}"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" title="Xóa" ng-click="xoaNguoiDung(u.maNguoiDung)">
+                                            <i class="bi bi-trash3-fill"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Thông báo khi gõ ID không tồn tại -->
+                               <tr ng-if="idTimKiem && (danhSachNguoiDung | filter: {maNguoiDung: idTimKiem}).length === 0">
+    <td colspan="6" class="text-center text-danger fw-bold py-3">Không tìm thấy người dùng có ID này!</td>
+</tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- HẾT TAB NGƯỜI DÙNG -->
+
+
+           <!-- ============================================== -->
+            <!-- NỘI DUNG TAB 2: QUẢN LÝ SẢN PHẨM -->
+            <!-- ============================================== -->
+            <div ng-if="adminTab === 'sanPham'">
+                <div class="alert alert-success">
+                    <h5><i class="bi bi-box-seam"></i> Phân hệ Sản phẩm nền tảng</h5>
+                    <p class="mb-0">Khai báo danh mục các loại nông sản chuẩn để nông dân chọn khi gieo trồng.</p>
+                </div>
+
+                <div class="mt-4 mb-5 border-bottom pb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-success"><i class="bi bi-list-ul"></i> Danh mục Sản phẩm</h4>
+                        <button class="btn btn-success fw-bold" ng-click="moFormThemSanPham()">
+                            <i class="bi bi-plus-circle"></i> Thêm Sản Phẩm
+                        </button>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-0">
+                            <table class="table table-hover table-bordered mb-0">
+                                <thead class="table-success text-center align-middle">
+                                    <tr>
+                                        <th width="15%">Mã SP</th>
+                                        <th width="45%">Tên Nông Sản</th>
+                                        <th width="20%">Đơn Vị Tính</th>
+                                        <th width="20%">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="x in danhSachSanPham | orderBy:'-maSanPham'" class="align-middle">
+                                        <td class="text-center fw-bold">{{ x.maSanPham }}</td>
+                                        <td class="text-success fw-bold">{{ x.tenSanPham }}</td>
+                                        <td class="text-center text-muted">{{ x.donViTinh }}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-info text-white me-1" title="Sửa" ng-click="suaSanPham(x)">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" title="Xóa" ng-click="xoaSanPham(x.maSanPham)">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="danhSachSanPham.length === 0">
+                                        <td colspan="4" class="text-center text-muted py-4">Hệ thống chưa có sản phẩm nào.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- HẾT TAB SẢN PHẨM -->
+
+           <!-- ============================================== -->
+            <!-- NỘI DUNG TAB 3: TRANG TRẠI -->
+            <!-- ============================================== -->
+            <div ng-if="adminTab === 'trangTrai'">
+                <div class="alert alert-warning text-dark">
+                    <h5><i class="bi bi-house-door-fill"></i> Phân hệ Trang trại</h5>
+                    <p class="mb-0">Khai báo danh sách các trang trại hợp tác và gán tài khoản chủ trại cho họ.</p>
+                </div>
+
+                <div class="mt-4 mb-5 border-bottom pb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-warning text-dark"><i class="bi bi-card-list"></i> Danh sách Trang trại</h4>
+                        <button class="btn btn-warning fw-bold text-dark" ng-click="moFormThemTrangTrai()">
+                            <i class="bi bi-plus-circle"></i> Thêm Trang Trại
+                        </button>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-0">
+                            <table class="table table-hover table-bordered mb-0">
+                                <thead class="table-warning text-center align-middle">
+                                    <tr>
+                                        <th width="10%">Mã TT</th>
+                                        <th width="20%">Tên Trang Trại</th>
+                                        <th width="15%">Mã Chủ (Nông Dân)</th>
+                                        <th width="20%">Địa Chỉ</th>
+                                        <th width="10%">Diện Tích</th>
+                                        <th width="15%">Ngày Tạo</th>
+                                        <th width="10%">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="tt in danhSachTrangTrai | orderBy:'-maTrangTrai'" class="align-middle">
+                                        <td class="text-center fw-bold">{{ tt.maTrangTrai }}</td>
+                                        <td class="text-dark fw-bold">{{ tt.tenTrangTrai }}</td>
+                                        
+                                        <!-- Hiển thị mã chủ trại kèm Tên nếu có -->
+                                        <td class="text-center">
+                                            <span class="badge bg-dark">ID: {{ tt.maChuTrangTrai }}</span>
+                                        </td>
+                                        
+                                        <td>{{ tt.diaChi }}</td>
+                                        <td class="text-center fw-bold text-primary">{{ tt.dienTichHecta }} ha</td>
+                                        <!-- Định dạng ngày tháng kiểu Việt Nam -->
+                                        <td class="text-center text-muted">{{ tt.ngayTao | date:'dd/MM/yyyy HH:mm' }}</td>
+                                        
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-info text-white mb-1" title="Sửa" ng-click="suaTrangTrai(tt)">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" title="Xóa" ng-click="xoaTrangTrai(tt.maTrangTrai)">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="danhSachTrangTrai.length === 0">
+                                        <td colspan="7" class="text-center text-muted py-4">Chưa có dữ liệu trang trại.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- HẾT TAB TRANG TRẠI -->
+
+         <!-- ============================================== -->
+            <!-- NỘI DUNG TAB 4: LÔ NÔNG SẢN -->
+            <!-- ============================================== -->
+            <div ng-if="adminTab === 'loNongSan'">
+                <div class="mt-4 mb-5 border-bottom pb-4">
+                   <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-info text-dark"><i class="bi bi-box2-fill"></i> Danh sách Lô Nông Sản</h4>
+                        <div>
+                            <!-- NÚT QUÉT QUÁ HẠN -->
+                            <button class="btn btn-warning fw-bold text-dark me-2" ng-click="quetLoQuaHan()">
+                                <i class="bi bi-shield-exclamation"></i> Quét Lô Quá Hạn
+                            </button>
+                            <button class="btn btn-info fw-bold text-dark" ng-click="moFormThemLoNongSan()">
+                                <i class="bi bi-plus-circle"></i> Khai báo Lô mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-0">
+                            <table class="table table-hover table-bordered mb-0">
+                                <thead class="table-info text-center align-middle">
+                                    <tr>
+                                        <th width="5%">Mã Lô Nông Sản</th>
+                                        <th width="15%">Mã Lô Hàng</th>
+                                        <th width="20%">Trang Trại</th>
+                                        <th width="15%">Sản Phẩm</th>
+                                        <th width="15%">Thời Gian</th>
+                                        <th width="10%">Số Lượng</th>
+                                        <th width="10%">Trạng Thái</th>
+                                        <th width="10%">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                              <tbody>
+                                    <tr ng-repeat="lo in danhSachLoNongSan" class="align-middle">
+                                        <!-- HIỂN THỊ ID (Khóa chính MaLoNongSan) -->
+                                        <td class="text-center fw-bold bg-light">{{ lo.maLoNongSan }}</td>
+                                        
+                                        <!-- HIỂN THỊ MÃ CODE (Mã in trên bao bì) -->
+                                        <td class="text-center fw-bold text-primary">{{ lo.maLoHang }}</td>
+                                        
+                                        <td class="fw-bold">{{ lo.tenTrangTrai }}</td>
+                                        <td class="text-center"><span class="badge bg-success">{{ lo.tenSanPham }}</span></td>
+                                        
+                                        <!-- Gộp ngày thu hoạch và HSD cho gọn -->
+                                        <td class="text-center text-muted">
+                                            <div class="small"><i class="bi bi-calendar-check text-success"></i> {{ lo.ngayThuHoach | date:'dd/MM/yyyy' }}</div>
+                                            <div class="small mt-1"><i class="bi bi-calendar-x text-danger"></i> {{ lo.hanSuDung | date:'dd/MM/yyyy' }}</div>
+                                        </td>
+                                        
+                                        <td class="text-center fw-bold">{{ lo.soLuong }} <small class="text-muted">{{ lo.donViTinh }}</small></td>
+                                        
+                                        <td class="text-center">
+                                            <span class="badge" ng-class="{
+                                                'bg-secondary': lo.trangThai === 'Registered',
+                                                'bg-info': lo.trangThai === 'Inspected',
+                                                'bg-primary': lo.trangThai === 'InWarehouse',
+                                                'bg-warning text-dark': lo.trangThai === 'InTransit',
+                                                'bg-success': lo.trangThai === 'Delivered',
+                                                'bg-danger': lo.trangThai === 'Rejected' || lo.trangThai === 'Expired'
+                                            }">{{ lo.trangThai }}</span>
+                                        </td>
+                                        
+                                        <!-- GỘP ĐÚNG TẤT CẢ CÁC NÚT VÀO CỘT THAO TÁC NÀY -->
+                                        <td class="text-center">
+                                            <!-- NÚT CHUYỂN TRẠNG THÁI -->
+                                            <button class="btn btn-sm btn-dark text-white mb-1" title="Cập nhật tiến độ" 
+                                                    ng-click="moFormTrangThai(lo)">
+                                                <i class="bi bi-truck"></i>
+                                            </button>
+                                            
+                                            <!-- Nút Sửa và Xóa cũ -->
+                                            <button class="btn btn-sm btn-info text-white mb-1" title="Sửa (Chỉ lô mới tạo)" 
+                                                    ng-click="suaLoNongSan(lo)" ng-disabled="lo.trangThai !== 'Registered'">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" title="Xóa" 
+                                                    ng-click="xoaLoNongSan(lo.maLoNongSan, lo.trangThai)" ng-disabled="lo.trangThai !== 'Registered'">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr ng-if="danhSachLoNongSan.length === 0">
+                                        <td colspan="8" class="text-center text-muted py-4">Chưa có dữ liệu lô nông sản.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- HẾT TAB LÔ NÔNG SẢN -->
+
+          <!-- ============================================== -->
+            <!-- NỘI DUNG TAB 5: SIÊU THỊ             -->
+            <!-- ============================================== -->
+            <div ng-if="adminTab === 'sieuThi'">
+                <div class="mt-4 mb-5 border-bottom pb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-success text-dark"><i class="bi bi-shop"></i> Danh sách Siêu thị / Đại lý</h4>
+                        <button class="btn btn-success fw-bold text-white" ng-click="moFormThemSieuThi()">
+                            <i class="bi bi-plus-circle"></i> Thêm Siêu Thị
+                        </button>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-0">
+                            <table class="table table-hover table-bordered mb-0">
+                                <thead class="table-success text-center align-middle">
+                                    <tr>
+                                        <th width="10%">Mã ST</th>
+                                        <th width="25%">Tên Cửa Hàng</th>
+                                        <th width="15%">Chủ Siêu Thị</th>
+                                        <th width="25%">Địa Chỉ</th>
+                                        <th width="15%">Liên Hệ</th>
+                                        <th width="10%">Thao Tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="st in danhSachSieuThi" class="align-middle">
+                                        <td class="text-center fw-bold bg-light">{{ st.maSieuThi }}</td>
+                                        <td class="fw-bold text-success">{{ st.tenCuaHang }}</td>
+                                        
+                                        <!-- Hiển thị Mã ID của Chủ sở hữu -->
+                                        <td class="text-center">
+                                            <span class="badge bg-dark"><i class="bi bi-person-fill"></i> ID: {{ st.maNguoiDung }}</span>
+                                        </td>
+                                        
+                                        <td>{{ st.diaChi }}</td>
+                                        <td class="text-center fw-bold">{{ st.soDienThoai }}</td>
+                                        
+                                      <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-danger" title="Xóa" ng-click="xoaSieuThi(st.maSieuThi)">
+                                                <i class="bi bi-trash3-fill"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr ng-if="danhSachSieuThi.length === 0">
+                                        <td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu siêu thị.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- HẾT TAB SIÊU THỊ -->
+
+          <!-- 1. TAB NHÀ PHÂN PHỐI -->
+        <div ng-if="adminTab === 'nhaPhanPhoi'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-secondary"><i class="bi bi-building-fill"></i> Quản Lý Nhà Phân Phối</h4>
+                <button class="btn btn-secondary fw-bold" ng-click="moFormThemNPP()">
+                    <i class="bi bi-plus-circle"></i> Thêm Nhà Phân Phối
+                </button>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Mã NPP</th>
+                                <th>Mã User</th>
+                                <th>Tên Công Ty</th>
+                                <th>Địa Chỉ</th>
+                                <th>Số Điện Thoại</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="npp in danhSachNhaPhanPhoi | orderBy:'maNhaPhanPhoi'">
+                                <td class="fw-bold">{{ npp.maNhaPhanPhoi }}</td>
+                                <td><span class="badge bg-dark">ID: {{ npp.maNguoiDung }}</span></td>
+                                <td class="fw-bold text-success text-start">{{ npp.tenCongTy }}</td>
+                                <td class="text-start">{{ npp.diaChi }}</td>
+                                <td class="fw-bold">{{ npp.soDienThoai }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger" ng-click="xoaNhaPhanPhoi(npp.maNhaPhanPhoi)">
+                                        <i class="bi bi-trash3-fill"></i> Xóa
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr ng-if="!danhSachNhaPhanPhoi || danhSachNhaPhanPhoi.length === 0">
+                                <td colspan="6" class="text-muted py-3">Chưa có dữ liệu nhà phân phối.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. TAB KHO HÀNG -->
+        <div ng-if="adminTab === 'khoHang'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-dark"><i class="bi bi-building"></i> Quản Lý Kho Hàng</h4>
+                <button class="btn btn-dark fw-bold" ng-click="moFormThemKho()">
+                    <i class="bi bi-plus-circle"></i> Thêm Kho Hàng
+                </button>
+            </div>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Mã Kho</th>
+                                <th>Mã NPP</th>
+                        
+                                <th>Tên Kho Hàng</th>
+                                <th>Địa Chỉ</th>
+                                <th>Sức Chứa</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="k in danhSachKhoHang | orderBy:'maKhoHang'">
+                                <td class="fw-bold">{{ k.maKhoHang }}</td>
+                                <td>{{ k.maNhaPhanPhoi }}</td>
+                               
+                                <td class="fw-bold text-dark text-start">{{ k.tenKhoHang }}</td>
+                                <td class="text-start">{{ k.diaChi }}</td>
+                                <td class="fw-bold text-success">{{ k.sucChua }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info text-white me-1" ng-click="suaKhoHang(k)"><i class="bi bi-pencil-square"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" ng-click="xoaKhoHang(k.maKhoHang)"><i class="bi bi-trash3-fill"></i></button>
+                                </td>
+                            </tr>
+                            <tr ng-if="!danhSachKhoHang || danhSachKhoHang.length === 0">
+                                <td colspan="7" class="text-muted py-3">Chưa có dữ liệu kho hàng.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TAB TỒN KHO -->
+       
+        <div ng-if="adminTab === 'tonKho'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-primary"><i class="bi bi-boxes"></i> Giám Sát Tồn Kho Hệ Thống</h4>
+                
+                <div class="d-flex gap-2">
+                    <!-- Lọc nhanh theo Kho hàng -->
+                    <select class="form-select" ng-model="maKhoLocTonKho" ng-change="layTonKhoTheoKho(maKhoLocTonKho)" style="width: 250px;">
+                        <option value="">-- Tất cả các kho --</option>
+                        <option ng-repeat="k in danhSachKhoHang" ng-value="k.maKhoHang">
+                            [{{ k.maKhoHang }}] - {{ k.tenKhoHang }}
+                        </option>
+                    </select>
+
+                    <button class="btn btn-primary fw-bold text-nowrap" ng-click="layDanhSachTonKho()">
+                        <i class="bi bi-arrow-clockwise"></i> Tải Lại
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-primary">
+                            <tr>
+                                <th>Mã Kho</th>
+                                <th>Tên Kho Hàng</th>
+                                <th>Mã Lô Hàng</th>
+                                <th>Tên Sản Phẩm</th>
+                                <th>Số Lượng Tồn</th>
+                                <th>Hạn Sử Dụng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="tk in danhSachTonKho | orderBy:'maKhoHang'">
+                                <td class="fw-bold">{{ tk.maKhoHang }}</td>
+                                <td class="text-start fw-bold">{{ tk.tenKhoHang }}</td>
+                                <td class="text-primary fw-bold">{{ tk.maLoHang }}</td>
+                                <td class="text-success fw-bold text-start">{{ tk.tenSanPham }}</td>
+                                <td class="fw-bold fs-6 text-danger">{{ tk.soLuong }}</td>
+                                <td>{{ tk.hanSuDung | date:'dd/MM/yyyy' }}</td>
+                            </tr>
+                            <tr ng-if="!danhSachTonKho || danhSachTonKho.length === 0">
+                                <td colspan="6" class="text-muted py-4">
+                                    <i class="bi bi-inbox fs-3 d-block mb-1"></i> Không có dữ liệu tồn kho hoặc chưa có chuyến hàng nào nhập kho thành công.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB VẬN CHUYỂN -->
+        <div ng-if="adminTab === 'vanChuyen'">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-danger"><i class="bi bi-truck"></i> Quản Lý & Giám Sát Vận Chuyển</h4>
+                <button class="btn btn-danger fw-bold" ng-click="moFormTaoVanChuyen()">
+                    <i class="bi bi-plus-circle"></i> Tạo Chuyến Vận Chuyển
+                </button>
+            </div>
+
+            <!-- Thanh tìm kiếm nhanh theo Mã Lô Hàng (Dùng API get-by-lo) -->
+            <div class="d-flex justify-content-end mb-3">
+                <div class="input-group shadow-sm" style="max-width: 380px;">
+                    <input type="text" class="form-control" ng-model="maLoTimKiem" placeholder="Nhập mã lô hàng (VD: LO-2026...).">
+                    <button class="btn btn-danger fw-bold" ng-click="timVanChuyenTheoLo(maLoTimKiem)">
+                        <i class="bi bi-search"></i> Tìm Theo Lô
+                    </button>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-danger">
+                            <tr>
+                                <th>Mã VC</th>
+                                <th>Mã Lô Hàng</th>
+                                <th>Sản Phẩm</th>
+                                <th>Số Lượng</th>
+                                <th>Đại Lý (NPP)</th>
+                                <th>Từ Kho</th>
+                                <th>Đến Kho / Siêu Thị</th>
+                                <th>Thông Tin Xe</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Sắp xếp mã vận chuyển mới nhất lên đầu -->
+                            <tr ng-repeat="vc in danhSachVanChuyen | orderBy:'-maVanChuyen'">
+                                <td class="fw-bold">{{ vc.maVanChuyen }}</td>
+                                <td class="text-primary fw-bold">{{ vc.maLoHang }}</td>
+                                <td class="text-success fw-bold">{{ vc.tenSanPham }}</td>
+                                <td>{{ vc.soLuong }}</td>
+                                <td>{{ vc.daiLy }}</td>
+                                <td>{{ vc.tuKho || 'Tại Trại' }}</td>
+                                <td>{{ vc.denKho || vc.denSieuThi }}</td>
+                                <td>{{ vc.thongTinXe }}</td>
+                                <td>
+                                    <span class="badge" ng-class="{
+                                        'bg-secondary': vc.trangThai === 'Picked',
+                                        'bg-warning text-dark': vc.trangThai === 'InTransit',
+                                        'bg-success': vc.trangThai === 'Delivered'
+                                    }">{{ vc.trangThai }}</span>
+                                </td>
+                                <td>
+                                    <!-- Nút Xem Chi Tiết -->
+                                    <button class="btn btn-sm btn-info text-white mb-1" title="Xem chi tiết" ng-click="xemChiTietVanChuyen(vc.maVanChuyen)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <!-- Nút Cập Nhật Trạng Thái (PATCH) -->
+                                    <button class="btn btn-sm btn-dark mb-1" title="Cập nhật tiến độ" ng-click="moFormCapNhatTrangThaiVC(vc)">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr ng-if="!danhSachVanChuyen || danhSachVanChuyen.length === 0">
+                                <td colspan="10" class="text-muted py-3">Chưa có dữ liệu vận chuyển nào.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- NỘI DUNG TAB: BÁO CÁO THỐNG KÊ -->
+        <!-- ============================================== -->
+        <div ng-if="adminTab === 'baoCao'">
+            <div class="alert alert-success">
+                <h5><i class="bi bi-bar-chart-fill"></i> Phân hệ Báo cáo & Thống kê</h5>
+                <p class="mb-0">Xem tổng quan trạng thái lô hàng, sản lượng theo trang trại và cảnh báo hạn sử dụng.</p>
+            </div>
+
+            <!-- Thanh chọn loại báo cáo -->
+            <ul class="nav nav-pills mb-3 gap-2">
+                <li class="nav-item">
+                    <button class="btn fw-bold" ng-class="baoCaoTab === 'tongQuan' ? 'btn-success' : 'btn-outline-success'" ng-click="chonLoaiBaoCao('tongQuan')">Tổng Quan Lô Hàng</button>
+                </li>
+                <li class="nav-item">
+                    <button class="btn fw-bold" ng-class="baoCaoTab === 'sanLuong' ? 'btn-success' : 'btn-outline-success'" ng-click="chonLoaiBaoCao('sanLuong')">Sản Lượng Theo Trang Trại</button>
+                </li>
+                <li class="nav-item">
+                    <button class="btn fw-bold" ng-class="baoCaoTab === 'canhBao' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark'" ng-click="chonLoaiBaoCao('canhBao')">Cảnh Báo Hết Hạn</button>
+                </li>
+            </ul>
+
+            <!-- 1. Báo cáo Tổng quan -->
+            <div class="card shadow-sm border-0 mb-4" ng-if="baoCaoTab === 'tongQuan'">
+                <div class="card-header bg-success text-white fw-bold"><i class="bi bi-pie-chart"></i> Thống Kê Tổng Quan Lô Nông Sản Theo Trạng Thái</div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Trạng Thái</th>
+                                <th>Số Lượng Lô</th>
+                                <th>Tổng Sản Lượng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="bc in baoCaoTongQuan">
+                                <td><span class="badge bg-primary">{{ bc.trangThai }}</span></td>
+                                <td class="fw-bold">{{ bc.soLo }}</td>
+                                <td class="fw-bold text-success">{{ bc.tongSoLuong }}</td>
+                            </tr>
+                            <tr ng-if="!baoCaoTongQuan || baoCaoTongQuan.length === 0">
+                                <td colspan="3" class="text-muted py-3">Không có dữ liệu báo cáo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+<!-- 2. TAB BÁO CÁO SẢN LƯỢNG THEO TRANG TRẠI -->
+        <div class="card shadow-sm border-0 mb-4" ng-if="baoCaoTab === 'sanLuong'">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-graph-up"></i> Báo Cáo Sản Lượng Theo Khoảng Thời Gian</span>
+                
+                <!-- BỘ LỌC NGÀY THÁNG -->
+                <div class="d-flex gap-2 align-items-center">
+                    <input type="date" class="form-control form-control-sm" ng-model="tuNgay">
+                    <span class="text-white">đến</span>
+                    <input type="date" class="form-control form-control-sm" ng-model="denNgay">
+                    <button class="btn btn-light btn-sm fw-bold text-success" ng-click="taiBaoCaoSanLuong()">Lọc</button>
+                </div>
+            </div>
+            
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên Trang Trại</th>
+                            <th>Tên Sản Phẩm</th>
+                            <th>Đơn Vị Tính</th>
+                            <th>Số Lô Thu Hoạch</th>
+                            <th>Tổng Sản Lượng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Vòng lặp hiển thị dữ liệu trả về từ JS -->
+                        <tr ng-repeat="sl in baoCaoSanLuong">
+                            <td class="fw-bold text-start">{{ sl.tenTrangTrai }}</td>
+                            <td class="text-success fw-bold text-start">{{ sl.tenSanPham }}</td>
+                            <td>{{ sl.donViTinh }}</td>
+                            <td>{{ sl.soLo }}</td>
+                            <td class="fw-bold text-danger">{{ sl.tongSanLuong }}</td>
+                        </tr>
+                        <!-- Hiển thị thông báo nếu không có dữ liệu -->
+                        <tr ng-if="!baoCaoSanLuong || baoCaoSanLuong.length === 0">
+                            <td colspan="5" class="text-muted py-3">Không có dữ liệu sản lượng trong khoảng thời gian này.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+            <!-- 3. Báo cáo Cảnh báo hết hạn -->
+            <div class="card shadow-sm border-0 mb-4" ng-if="baoCaoTab === 'canhBao'">
+                <div class="card-header bg-warning text-dark fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> Danh Sách Cảnh Báo Sắp Hết Hạn & Quá Hạn</div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã Lô Hàng</th>
+                                <th>Sản Phẩm</th>
+                                <th>Trang Trại</th>
+                                <th>Số Lượng</th>
+                                <th>Hạn Sử Dụng</th>
+                                <th>Số Ngày Còn Lại</th>
+                                <th>Mức Độ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="cb in danhSachCanhBao">
+                                <td class="fw-bold text-primary">{{ cb.maLoHang }}</td>
+                                <td class="fw-bold text-start">{{ cb.tenSanPham }}</td>
+                                <td class="text-start">{{ cb.tenTrangTrai }}</td>
+                                <td>{{ cb.soLuong }}</td>
+                                <td>{{ cb.hanSuDung | date:'dd/MM/yyyy' }}</td>
+                                <td class="fw-bold" ng-class="cb.soNgayConLai < 0 ? 'text-danger' : 'text-warning'">{{ cb.soNgayConLai }} ngày</td>
+                                <td>
+                                    <span class="badge" ng-class="cb.mucDo === 'QuaHan' ? 'bg-danger' : 'bg-warning text-dark'">{{ cb.mucDo }}</span>
+                                </td>
+                            </tr>
+                            <tr ng-if="!danhSachCanhBao || danhSachCanhBao.length === 0">
+                                <td colspan="7" class="text-muted py-3">Không có lô nông sản nào trong diện cảnh báo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> <!-- HẾT TAB BÁO CÁO -->
+
+
+        <!-- ============================================== -->
+        <!-- NỘI DUNG TAB: NHẬT KÝ HỆ THỐNG -->
+        <!-- ============================================== -->
+        <div ng-if="adminTab === 'nhatKy'">
+            <div class="alert alert-secondary">
+                <h5><i class="bi bi-journal-text"></i> Nhật ký hoạt động hệ thống</h5>
+                <p class="mb-0">Truy vết lịch sử thao tác người dùng và thống kê lịch sử quét mã QR.</p>
+            </div>
+
+            <!-- Thanh tìm kiếm nhật ký -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" ng-model="timKiemNhatKy.hanhDong" placeholder="Lọc theo hành động (VD: QuetQR, Create...)">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" ng-model="timKiemNhatKy.maDoiTuong" placeholder="Lọc theo mã đối tượng / lô hàng...">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-secondary fw-bold w-100" ng-click="layDanhSachNhatKy()">
+                            <i class="bi bi-search"></i> Tìm Kiếm Nhật Ký
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bảng Nhật ký -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>ID</th>
+                                <th>Hành Động</th>
+                                <th>Đối Tượng</th>
+                                <th>Mã Đối Tượng</th>
+                                <th>Mã User</th>
+                                <th>Địa Chỉ IP</th>
+                                <th>Ghi Chú</th>
+                                <th>Thời Gian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="nk in danhSachNhatKy | orderBy:'-ngayGio'">
+                                <td class="fw-bold">{{ nk.maNhatKy }}</td>
+                                <td><span class="badge bg-dark">{{ nk.hanhDong }}</span></td>
+                                <td class="text-primary">{{ nk.doiTuong }}</td>
+                                <td class="fw-bold">{{ nk.maDoiTuong || 'N/A' }}</td>
+                                <td>{{ nk.maNguoiDung || 'N/A' }}</td>
+                                <td class="text-muted small">{{ nk.diaChiIP || 'N/A' }}</td>
+                                <td class="text-start small">{{ nk.ghiChu || 'Không có' }}</td>
+                                <td class="small text-muted">{{ nk.ngayGio | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                            </tr>
+                            <tr ng-if="!danhSachNhatKy || danhSachNhatKy.length === 0">
+                                <td colspan="8" class="text-muted py-4">Chưa có bản ghi nhật ký nào.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Bảng Thống kê lượt quét mã QR -->
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-qr-code me-1"></i> Thống kê lượt quét mã QR theo lô hàng</span>
+        <button class="btn btn-sm btn-outline-secondary" ng-click="layThongKeQuet()">
+            <i class="bi bi-arrow-clockwise"></i> Làm mới thống kê
+        </button>
+    </div>
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover table-bordered mb-0 text-center align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã Lô Hàng</th>
+                    <th>Số Lần Quét</th>
+                    <th>Lần Quét Cuối</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="tk in thongKeQuet">
+                    <td class="fw-bold">{{ tk.maLoHang || tk.MaLoHang || 'N/A' }}</td>
+                    <td><span class="badge bg-success">{{ tk.soLanQuet || tk.SoLanQuet || 0 }}</span></td>
+                    <td class="text-muted small">{{ (tk.lanQuetCuoi || tk.LanQuetCuoi) | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                </tr>
+                <tr ng-if="!thongKeQuet || thongKeQuet.length === 0">
+                    <td colspan="3" class="text-muted py-3">Chưa có dữ liệu quét QR.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+        
+        </div> 
+
+        </div> <!-- HẾT TAB NHẬT KÝ -->
+
+    
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PHẦN MODAL (HỘP THOẠI ẨN) ĐỂ BÊN NGOÀI -->
+    <!-- ========================================== -->
+
+    <!-- MODAL SỬA THÔNG TIN NGƯỜI DÙNG -->
+    <div class="modal fade" id="modalSuaNguoiDung" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square"></i> Cập nhật Thông tin</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Mã Người Dùng</label>
+                            <input type="text" class="form-control" ng-model="nguoiDungDangSua.maNguoiDung" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Đăng Nhập</label>
+                            <input type="text" class="form-control" ng-model="nguoiDungDangSua.tenDangNhap">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và Tên</label>
+                            <input type="text" class="form-control" ng-model="nguoiDungDangSua.hoTen">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-warning fw-bold" ng-click="luuThongTinNguoiDung()">Lưu Thay Đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- MODAL TẠO TÀI KHOẢN MỚI -->
+<div class="modal fade" id="modalTaoTaiKhoan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus-fill"></i> Tạo Tài Khoản Mới</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên Đăng Nhập <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" ng-model="taiKhoanMoi.tenDangNhap" placeholder="Nhập username...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mật Khẩu <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" ng-model="taiKhoanMoi.matKhau" placeholder="Nhập mật khẩu...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Họ và Tên</label>
+                        <input type="text" class="form-control" ng-model="taiKhoanMoi.hoTen" placeholder="Nhập họ tên người dùng...">
+                    </div>
+                   
+                 
+<div class="mb-3">
+    <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+    <input type="email" class="form-control" ng-model="taiKhoanMoi.email" placeholder="Nhập địa chỉ email...">
+</div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Vai Trò (Cấp Quyền) <span class="text-danger">*</span></label>
+                        <select class="form-select" ng-model="taiKhoanMoi.maVaiTro">
+                            <option ng-value="1">Admin</option>
+                            <option ng-value="2">Farmer (Nông dân)</option>
+                            <option ng-value="3">Inspector (Kiểm định)</option>
+                            <option ng-value="4">Distributor (Phân phối)</option>
+                            <option ng-value="5">Retailer (Bán lẻ)</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary fw-bold" ng-click="dangKyTaiKhoan()">Tạo Tài Khoản</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- MODAL THÊM / SỬA SẢN PHẨM -->
+    <div class="modal fade" id="modalSanPham" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi" ng-class="{'bi-plus-circle': !isEditSanPham, 'bi-pencil-square': isEditSanPham}"></i> 
+                        {{ isEditSanPham ? 'Sửa Thông Tin Sản Phẩm' : 'Thêm Sản Phẩm Mới' }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Nông Sản <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" ng-model="sanPhamHienTai.tenSanPham" placeholder="Ví dụ: Vải thiều Thanh Hà...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Đơn Vị Tính <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" ng-model="sanPhamHienTai.donViTinh" placeholder="Kg, Tấn, Thùng, Hộp...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-success fw-bold" ng-click="luuSanPham()">
+                        {{ isEditSanPham ? 'Lưu Thay Đổi' : 'Thêm Sản Phẩm' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM / SỬA TRANG TRẠI -->
+    <div class="modal fade" id="modalTrangTrai" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi" ng-class="{'bi-plus-circle': !isEditTrangTrai, 'bi-pencil-square': isEditTrangTrai}"></i> 
+                        {{ isEditTrangTrai ? 'Cập nhật Trang Trại' : 'Đăng ký Trang Trại mới' }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Trang Trại <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" ng-model="trangTraiHienTai.tenTrangTrai" placeholder="Ví dụ: Nông trại Xanh Hưng Yên...">
+                        </div>
+                        
+                        <!-- LIÊN KẾT DỮ LIỆU: Chỉ lấy những User có maVaiTro = 2 (Farmer) -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Chọn Chủ Trang Trại (Tài khoản Farmer) <span class="text-danger">*</span></label>
+                            <select class="form-select" ng-model="trangTraiHienTai.maChuTrangTrai">
+                                <option value="">-- Chọn Nông dân quản lý --</option>
+                                <option ng-repeat="u in danhSachNguoiDung | filter:{maVaiTro: 2}" ng-value="u.maNguoiDung">
+                                    [ID: {{ u.maNguoiDung }}] - {{ u.hoTen || u.tenDangNhap }}
+                                </option>
+                            </select>
+                            <small class="text-muted"><i class="bi bi-info-circle"></i> Danh sách này chỉ hiển thị các tài khoản đã được cấp quyền Farmer ở Tab Người Dùng.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa Chỉ</label>
+                            <textarea class="form-control" ng-model="trangTraiHienTai.diaChi" rows="2" placeholder="Nhập địa chỉ chi tiết..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <!-- Dùng kiểu number và step=0.01 để nhập được số thập phân cho DienTichHecta -->
+                            <label class="form-label fw-bold">Diện tích (Hecta)</label>
+                            <input type="number" step="0.01" class="form-control" ng-model="trangTraiHienTai.dienTichHecta">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-warning fw-bold text-dark" ng-click="luuTrangTrai()">
+                        {{ isEditTrangTrai ? 'Lưu Thay Đổi' : 'Thêm Trang Trại' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM / SỬA LÔ NÔNG SẢN -->
+    <div class="modal fade" id="modalLoNongSan" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-dark">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi" ng-class="{'bi-plus-circle': !isEditLo, 'bi-pencil-square': isEditLo}"></i> 
+                        {{ isEditLo ? 'Cập nhật Lô Nông Sản (Mã: ' + loNongSanHienTai.maLoHang + ')' : 'Khai báo Lô Nông Sản mới' }}
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning py-2 mb-3" ng-if="isEditLo">
+                        <i class="bi bi-info-circle"></i> Theo quy định, lô đã tạo chỉ được phép thay đổi <b>Số lượng</b> và <b>Hạn sử dụng</b>.
+                    </div>
+
+                    <form class="row">
+                        <!-- Cột Trái -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Thuộc Trang Trại <span class="text-danger">*</span></label>
+                                <!-- KHÓA (disabled) KHI Ở CHẾ ĐỘ SỬA -->
+                                <select class="form-select" ng-model="loNongSanHienTai.maTrangTrai" ng-disabled="isEditLo">
+                                    <option value="">-- Chọn Trang Trại --</option>
+                                    <option ng-repeat="tt in danhSachTrangTrai" ng-value="tt.maTrangTrai">
+                                        [{{ tt.maTrangTrai }}] - {{ tt.tenTrangTrai }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Loại Sản Phẩm <span class="text-danger">*</span></label>
+                                <!-- KHÓA (disabled) KHI Ở CHẾ ĐỘ SỬA -->
+                                <select class="form-select" ng-model="loNongSanHienTai.maSanPham" ng-disabled="isEditLo">
+                                    <option value="">-- Chọn Nông Sản --</option>
+                                    <option ng-repeat="sp in danhSachSanPham" ng-value="sp.maSanPham">
+                                        [{{ sp.maSanPham }}] - {{ sp.tenSanPham }}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Cột Phải -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Ngày Thu Hoạch <span class="text-danger">*</span></label>
+                                <!-- KHÓA (disabled) KHI Ở CHẾ ĐỘ SỬA -->
+                                <input type="date" class="form-control" ng-model="loNongSanHienTai.ngayThuHoach" ng-disabled="isEditLo">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Hạn Sử Dụng <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" ng-model="loNongSanHienTai.hanSuDung">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Số Lượng <span class="text-danger">*</span></label>
+                                <input type="number" step="0.1" class="form-control" ng-model="loNongSanHienTai.soLuong">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-info fw-bold text-dark" ng-click="luuLoNongSan()">
+                        {{ isEditLo ? 'Lưu Cập Nhật' : 'Lưu Lô Hàng' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHUYỂN TRẠNG THÁI LÔ NÔNG SẢN -->
+    <div class="modal fade" id="modalTrangThaiLo" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-signpost-split-fill"></i> Tiến độ luồng
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 text-center">
+                        <span class="badge bg-primary fs-6">{{ loCanCapNhat.maLoHang }}</span>
+                        <div class="mt-2 text-muted small">Trạng thái hiện tại: <b class="text-danger">{{ loCanCapNhat.trangThai }}</b></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Cập nhật sang bước:</label>
+                        <select class="form-select border-dark" ng-model="loCanCapNhat.trangThaiMoi">
+                            <!-- Liệt kê các trạng thái thực tế mà chuỗi cung ứng đi qua -->
+                            <option value="Registered">Registered (Khởi tạo)</option>
+                            <option value="Inspected">Inspected (Đã kiểm định)</option>
+                            <option value="InWarehouse">InWarehouse (Nhập kho)</option>
+                            <option value="InTransit">InTransit (Đang vận chuyển)</option>
+                            <option value="Delivered">Delivered (Đã giao Siêu thị)</option>
+                            <option value="Expired" disabled>Expired (Quá hạn - Dùng nút quét tự động)</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-light border border-warning text-dark small p-2 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Lưu ý: SP hệ thống chỉ cho phép: Inspected/InWarehouse ➡️ InTransit ➡️ InWarehouse/Delivered.
+                    </div>
+                </div>
+                <div class="modal-footer p-2">
+                    <button type="button" class="btn btn-dark w-100 fw-bold" ng-click="luuTrangThaiLo()">
+                        Xác nhận
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- MODAL THÊM SIÊU THỊ -->
+    <div class="modal fade" id="modalSieuThi" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-plus-circle"></i> Đăng ký Siêu thị mới
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Cửa Hàng / Siêu Thị <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" ng-model="sieuThiHienTai.tenCuaHang" placeholder="Ví dụ: WinMart Hưng Yên...">
+                        </div>
+                        
+                       <div class="mb-3">
+                            <label class="form-label fw-bold">Chủ Quản Lý (Admin / Retailer) <span class="text-danger">*</span></label>
+                            
+                            <!-- ĐÃ ĐỔI SANG DÙNG HÀM LỌC TỰ TẠO -->
+                            <select class="form-select" ng-model="sieuThiHienTai.maNguoiDung">
+                                <option value="">-- Chọn người quản lý --</option>
+                                <option ng-repeat="u in danhSachNguoiDung | filter:locQuyenChuSieuThi" ng-value="u.maNguoiDung">
+                                    [ID: {{ u.maNguoiDung }}] - {{ u.hoTen || u.tenDangNhap }}
+                                </option>
+                            </select>
+                            
+                            <div class="form-text text-muted fst-italic">Danh sách chỉ hiển thị các tài khoản có quyền Admin hoặc Retailer.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa Chỉ</label>
+                            <textarea class="form-control" ng-model="sieuThiHienTai.diaChi" rows="2" placeholder="Số nhà, đường, quận/huyện..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số Điện Thoại</label>
+                            <input type="text" class="form-control" ng-model="sieuThiHienTai.soDienThoai" placeholder="Nhập số điện thoại liên hệ...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <!-- Chữ cứng: Thêm Siêu Thị -->
+                    <button type="button" class="btn btn-success fw-bold text-white" ng-click="luuSieuThi()">
+                        Thêm Siêu Thị
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- MODAL THÊM NHÀ PHÂN PHỐI -->
+    <div class="modal fade" id="modalNhaPhanPhoi" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-secondary text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-building-fill"></i> Thêm Nhà Phân Phối Mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Chủ Quản Lý (Admin hoặc Distributor) <span class="text-danger">*</span></label>
+                            <!-- Dùng thẻ select kết hợp hàm lọc role 1 hoặc 4 -->
+                            <select class="form-select" ng-model="nppHienTai.maNguoiDung">
+                                <option value="">-- Chọn tài khoản quản lý --</option>
+                                <option ng-repeat="u in danhSachNguoiDung | filter:locQuyenNhaPhanPhoi" ng-value="u.maNguoiDung">
+                                    [ID: {{ u.maNguoiDung }}] - {{ u.hoTen || u.tenDangNhap }} ({{ u.vaiTro || 'Role: ' + u.maVaiTro }})
+                                </option>
+                            </select>
+                            <small class="text-muted">Chỉ hiển thị các tài khoản có vai trò Admin hoặc Distributor.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên Công Ty <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" ng-model="nppHienTai.tenCongTy" placeholder="Nhập tên công ty phân phối...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa Chỉ</label>
+                            <textarea class="form-control" ng-model="nppHienTai.diaChi" rows="2" placeholder="Nhập địa chỉ chi tiết..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Số Điện Thoại</label>
+                            <input type="text" class="form-control" ng-model="nppHienTai.soDienThoai" placeholder="Nhập số điện thoại liên hệ...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-secondary fw-bold" ng-click="luuNhaPhanPhoi()">Lưu Nhà Phân Phối</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM / SỬA KHO HÀNG -->
+    <div class="modal fade" id="modalKhoHang" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-building"></i> {{ isEditKho ? 'Cập Nhật Kho Hàng' : 'Thêm Kho Hàng Mới' }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Thuộc Nhà Phân Phối <span class="text-danger">*</span></label>
+                        <!-- Sổ ra danh sách nhà phân phối -->
+                        <select class="form-select" ng-model="khoHangHienTai.maNhaPhanPhoi">
+                            <option value="">-- Chọn Nhà Phân Phối --</option>
+                            <option ng-repeat="npp in danhSachNhaPhanPhoi" ng-value="npp.maNhaPhanPhoi">
+                                [NPP ID: {{ npp.maNhaPhanPhoi }}] - {{ npp.tenCongTy }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-bold">Tên Kho Hàng</label>
+                        <input type="text" class="form-control" ng-model="khoHangHienTai.tenKhoHang" placeholder="Nhập tên kho...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-bold">Địa Chỉ</label>
+                        <input type="text" class="form-control" ng-model="khoHangHienTai.diaChi" placeholder="Nhập địa chỉ kho...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="fw-bold">Sức Chứa</label>
+                        <input type="number" step="0.01" class="form-control" ng-model="khoHangHienTai.sucChua" placeholder="Nhập sức chứa...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-dark fw-bold" ng-click="luuKhoHang()">Lưu Kho Hàng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM CHI TIẾT VẬN CHUYỂN -->
+    <div class="modal fade" id="modalChiTietVanChuyen" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-dark">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-info-circle"></i> Chi Tiết Chuyến Xe #{{ chiTietVC.maVanChuyen }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><b>Mã Lô Hàng:</b> <span class="text-primary">{{ chiTietVC.maLoHang }}</span></p>
+                    <p><b>Sản Phẩm:</b> {{ chiTietVC.tenSanPham }} ({{ chiTietVC.soLuong }})</p>
+                    <p><b>Đại Lý (NPP):</b> {{ chiTietVC.daiLy }}</p>
+                    <p><b>Điểm Đi:</b> {{ chiTietVC.tuKho || 'Trại sản xuất' }}</p>
+                    <p><b>Điểm Đến:</b> {{ chiTietVC.denKho || chiTietVC.denSieuThi }}</p>
+                    <p><b>Phương Tiện:</b> {{ chiTietVC.thongTinXe }}</p>
+                    <p><b>Ngày Lấy Hàng:</b> {{ chiTietVC.ngayLayHang | date:'dd/MM/yyyy HH:mm' }}</p>
+                    <p><b>Ngày Giao Hàng:</b> {{ chiTietVC.ngayGiaoHang | date:'dd/MM/yyyy HH:mm' || 'Đang vận chuyển' }}</p>
+                    <p><b>Trạng Thái:</b> <span class="badge bg-warning text-dark">{{ chiTietVC.trangThai }}</span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CẬP NHẬT TRẠNG THÁI VẬN CHUYỂN -->
+    <div class="modal fade" id="modalCapNhatTrangThaiVC" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-arrow-repeat"></i> Cập Nhật Tiến Độ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <span class="badge bg-primary fs-6">{{ vcCapNhatTrangThai.maLoHang }}</span>
+                    <div class="mt-2 text-muted small">Trạng thái hiện tại: <b class="text-danger">{{ vcCapNhatTrangThai.trangThaiHienTai }}</b></div>
+                    
+                    <div class="mt-3 text-start">
+                        <label class="form-label fw-bold">Chuyển sang bước:</label>
+                        <select class="form-select border-dark" ng-model="vcCapNhatTrangThai.trangThaiMoi">
+                            <option value="Picked">Picked (Đã lấy hàng)</option>
+                            <option value="InTransit">InTransit (Đang vận chuyển)</option>
+                            <option value="Delivered">Delivered (Đã giao hàng thành công)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer p-2">
+                    <button type="button" class="btn btn-dark w-100 fw-bold" ng-click="thucHienCapNhatTrangThai()">
+                        Xác Nhận Cập Nhật
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+   <!-- MODAL TẠO CHUYẾN VẬN CHUYỂN -->
+    <div class="modal fade" id="modalVanChuyen" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-truck"></i> Khởi Tạo Chuyến Vận Chuyển Mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                       <!-- Chọn Lô Hàng (Đã lọc bỏ các lô đã hoàn thành) -->
+<div class="mb-3">
+    <label class="form-label fw-bold">Chọn Lô Hàng <span class="text-danger">*</span></label>
+    <select class="form-select" ng-model="vanChuyenHienTai.maLoHang">
+        <option value="">-- Chọn lô nông sản cần vận chuyển --</option>
+        <option ng-repeat="lo in danhSachLoNongSan | filter:locLoKhaDung" ng-value="lo.maLoHang">
+            [{{ lo.maLoHang }}] - {{ lo.tenSanPham }} (Trạng thái: {{ lo.trangThai }})
+        </option>
+    </select>
+</div>
+
+                        <!-- Chọn Nhà Phân Phối -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nhà Phân Phối (Đại Lý) <span class="text-danger">*</span></label>
+                            <select class="form-select" ng-model="vanChuyenHienTai.maNhaPhanPhoi">
+                                <option value="">-- Chọn nhà phân phối --</option>
+                                <option ng-repeat="npp in danhSachNhaPhanPhoi" ng-value="npp.maNhaPhanPhoi">
+                                    [ID: {{ npp.maNhaPhanPhoi }}] - {{ npp.tenCongTy }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Chọn Kho Xuất -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Kho Xuất (Để trống nếu xuất trực tiếp từ Trại)</label>
+                            <select class="form-select" ng-model="vanChuyenHienTai.maKhoXuat">
+                                <option value="">-- Xuất trực tiếp từ Trại sản xuất --</option>
+                                <option ng-repeat="k in danhSachKhoHang" ng-value="k.maKhoHang">
+                                    [Kho ID: {{ k.maKhoHang }}] - {{ k.tenKhoHang }} ({{ k.diaChi }})
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Chọn Kho Nhập -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Kho Nhập (Nếu điểm đến là Kho trung chuyển/đại lý)</label>
+                            <select class="form-select" ng-model="vanChuyenHienTai.maKhoNhap">
+                                <option value="">-- Không nhập về kho --</option>
+                                <option ng-repeat="k in danhSachKhoHang" ng-value="k.maKhoHang">
+                                    [Kho ID: {{ k.maKhoHang }}] - {{ k.tenKhoHang }} ({{ k.diaChi }})
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Chọn Siêu Thị Nhận -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Siêu Thị Nhận (Nếu điểm đến là Siêu Thị)</label>
+                            <select class="form-select" ng-model="vanChuyenHienTai.maSieuThiNhan">
+                                <option value="">-- Không giao đến siêu thị --</option>
+                                <option ng-repeat="st in danhSachSieuThi" ng-value="st.maSieuThi">
+                                    [Siêu Thị ID: {{ st.maSieuThi }}] - {{ st.tenSieuThi }} ({{ st.diaChi }})
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Thông tin xe -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Thông Tin Xe & Tài Xế</label>
+                            <input type="text" class="form-control" ng-model="vanChuyenHienTai.thongTinXe" placeholder="Biển số xe, tên tài xế...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger fw-bold" ng-click="taoVanChuyen()">Tạo Chuyến Đi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+</html>

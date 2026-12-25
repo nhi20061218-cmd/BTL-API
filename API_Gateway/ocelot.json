@@ -1,0 +1,62 @@
+{
+    "GlobalConfiguration": {
+        "BaseUrl": "https://localhost:7038"
+    },
+    "Routes": [
+        // 1. ĐỊNH TUYẾN CHO AUTH (Đăng nhập, Phân quyền) - Port 44351
+        {
+            "UpstreamPathTemplate": "/gateway/auth/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+            "DownstreamPathTemplate": "/api/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 44351
+                }
+            ]
+        },
+
+        // 2. ĐỊNH TUYẾN CHO BATCH (Lô nông sản, Truy xuất) - Port 7223
+        {
+            "UpstreamPathTemplate": "/gateway/batch/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+            "DownstreamPathTemplate": "/api/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7223
+                }
+            ]
+        },
+
+        // 3. ĐỊNH TUYẾN CHO LOGISTICS (Kho bãi, Vận chuyển) - Port 7134
+        {
+            "UpstreamPathTemplate": "/gateway/logistics/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "PATCH" ],
+            "DownstreamPathTemplate": "/api/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7134
+                }
+            ]
+        },
+
+        // 4. ĐỊNH TUYẾN CHO ADMIN (Quản trị viên) - Port 7103
+        {
+            "UpstreamPathTemplate": "/gateway/admin/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "PATCH" ],
+            "DownstreamPathTemplate": "/api/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7103
+                }
+            ]
+        }
+    ]
+}
